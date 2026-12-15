@@ -820,7 +820,6 @@ int ssh_set_client_kex(ssh_session session)
 #ifdef WITH_GSSAPI
     if (session->opts.gssapi_key_exchange) {
         char *gssapi_algs = NULL;
-
         ok = ssh_gssapi_init(session);
         if (ok != SSH_OK) {
             ssh_set_error_oom(session);
@@ -840,12 +839,12 @@ int ssh_set_client_kex(ssh_session session)
         /* Prefix the default algorithms with gsskex algs */
         if (ssh_fips_mode()) {
             session->opts.wanted_methods[SSH_KEX] =
-                ssh_prefix_without_duplicates(fips_methods[SSH_KEX],
-                                              gssapi_algs);
+                ssh_append_without_duplicates(gssapi_algs,
+                                              fips_methods[SSH_KEX]);
         } else {
             session->opts.wanted_methods[SSH_KEX] =
-                ssh_prefix_without_duplicates(default_methods[SSH_KEX],
-                                              gssapi_algs);
+                ssh_append_without_duplicates(gssapi_algs,
+                                              default_methods[SSH_KEX]);
         }
 
         gssapi_null_alg = true;

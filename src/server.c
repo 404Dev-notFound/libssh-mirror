@@ -187,8 +187,8 @@ int server_set_kex(ssh_session session)
 
         /* Prefix the default algorithms with gsskex algs */
         session->opts.wanted_methods[SSH_KEX] =
-            ssh_prefix_without_duplicates(ssh_kex_get_default_methods(SSH_KEX),
-                                          gssapi_algs);
+            ssh_append_without_duplicates(gssapi_algs,
+                                          ssh_kex_get_default_methods(SSH_KEX));
 
         if (strlen(hostkeys) == 0) {
             session->opts.wanted_methods[SSH_HOSTKEYS] = strdup("null");

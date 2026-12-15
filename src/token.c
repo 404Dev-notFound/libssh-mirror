@@ -244,7 +244,8 @@ char *ssh_find_all_matching(const char *available_list,
         goto out;
     }
 
-    for (a_count = 0; a_tok->tokens[a_count] != NULL; a_count++);
+    for (a_count = 0; a_tok->tokens[a_count] != NULL; a_count++)
+        ;
 
     matched = calloc(a_count, sizeof(bool));
     if (matched == NULL) {
@@ -509,61 +510,5 @@ char *ssh_remove_all_matching(const char *list,
 out:
     ssh_tokens_free(l_tok);
     ssh_tokens_free(r_tok);
-    return ret;
-}
-
-/**
- * @internal
- *
- * @brief Given two strings containing lists of tokens, return a newly
- * allocated string containing all the elements of the first list prefixed at
- * the beginning of the second list, without duplicates.
- *
- * @param[in] list             The first list
- * @param[in] prefixed_list    The list to use as a prefix
- *
- * @return  A newly allocated list containing all the elements
- * of the list prefixed with the elements of the prefixed_list without
- * duplicates; NULL in case of error.
- */
-char *ssh_prefix_without_duplicates(const char *list,
-                                    const char *prefixed_list)
-{
-    size_t concat_len = 0;
-    char *ret = NULL, *concat = NULL;
-    int rc = 0;
-
-    if (list != NULL) {
-        concat_len = strlen(list);
-    }
-
-    if (prefixed_list != NULL) {
-        concat_len += strlen(prefixed_list);
-    }
-
-    if (concat_len == 0) {
-        return NULL;
-    }
-
-    /* Add room for ending '\0' and for middle ',' */
-    concat_len += 2;
-    concat = calloc(concat_len, 1);
-    if (concat == NULL) {
-        return NULL;
-    }
-
-    rc = snprintf(concat, concat_len, "%s%s%s",
-                  prefixed_list == NULL ? "" : prefixed_list,
-                  prefixed_list == NULL ? "" : ",",
-                  list == NULL ? "" : list);
-    if (rc < 0) {
-        SAFE_FREE(concat);
-        return NULL;
-    }
-
-    ret = ssh_remove_duplicates(concat);
-
-    SAFE_FREE(concat);
-
     return ret;
 }

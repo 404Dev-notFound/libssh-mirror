@@ -319,39 +319,6 @@ static void torture_remove_all_matching (UNUSED_PARAM(void** state)) {
     assert_null(p);
 }
 
-static void torture_prefix_without_duplicates (UNUSED_PARAM(void** state)) {
-    char *p;
-
-    p = ssh_prefix_without_duplicates(NULL, NULL);
-    assert_null(p);
-
-    p = ssh_prefix_without_duplicates("a,b,c", NULL);
-    assert_non_null(p);
-    assert_string_equal(p, "a,b,c");
-    free(p);
-
-    p = ssh_prefix_without_duplicates("a,b,c", "a");
-    assert_non_null(p);
-    assert_string_equal(p, "a,b,c");
-    free(p);
-
-    p = ssh_prefix_without_duplicates("a,b,c", "b");
-    assert_non_null(p);
-    assert_string_equal(p, "b,a,c");
-    free(p);
-
-    p = ssh_prefix_without_duplicates("a,b,c", "x");
-    assert_non_null(p);
-    assert_string_equal(p, "x,a,b,c");
-    free(p);
-
-    p = ssh_prefix_without_duplicates("a,b,c", "c,x");
-    assert_non_null(p);
-    assert_string_equal(p, "c,x,a,b");
-    free(p);
-}
-
-
 int torture_run_tests(void)
 {
     int rc;
@@ -362,7 +329,6 @@ int torture_run_tests(void)
         cmocka_unit_test(torture_remove_duplicate),
         cmocka_unit_test(torture_append_without_duplicate),
         cmocka_unit_test(torture_remove_all_matching),
-        cmocka_unit_test(torture_prefix_without_duplicates),
     };
 
     ssh_init();
