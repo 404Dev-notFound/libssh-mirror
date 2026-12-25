@@ -739,6 +739,14 @@ int ssh_connector_set_event(ssh_connector connector, ssh_event event)
 {
     int rc = SSH_OK;
 
+    /* A connector's poll handles can belong to only one event context. */
+    if (connector->event != NULL && connector->event != event) {
+        ssh_set_error(connector->session,
+                      SSH_FATAL,
+                      "Connector is already attached to another event");
+        return SSH_ERROR;
+    }
+
     if ((connector->in_fd == SSH_INVALID_SOCKET &&
          connector->in_channel == NULL)
         || (connector->out_fd == SSH_INVALID_SOCKET &&

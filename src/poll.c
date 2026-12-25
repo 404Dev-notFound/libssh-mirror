@@ -1045,6 +1045,8 @@ int ssh_event_add_session(ssh_event event, ssh_session session)
 /**
  * @brief Add a connector to the SSH event loop
  *
+ * A connector can be attached to only one event loop at a time.
+ *
  * @param[in] event The SSH event loop
  *
  * @param[in] connector The connector object

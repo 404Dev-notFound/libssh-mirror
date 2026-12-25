@@ -290,6 +290,38 @@ static void torture_connector_shared_channel(void **state)
     recover_window(s);
 }
 
+static void torture_connector_reject_second_event(void **state)
+{
+    struct connector_state *s = *state;
+    ssh_event first_event = NULL;
+    ssh_event second_event = NULL;
+    int rc;
+
+    first_event = ssh_event_new();
+    assert_non_null(first_event);
+    second_event = ssh_event_new();
+    assert_non_null(second_event);
+
+    rc = ssh_event_add_connector(first_event, s->connector);
+    assert_int_equal(rc, SSH_OK);
+
+    rc = ssh_event_add_connector(second_event, s->connector);
+    assert_int_equal(rc, SSH_ERROR);
+
+    /* The rejected add must leave the original registration removable. */
+    rc = ssh_event_remove_connector(first_event, s->connector);
+    assert_int_equal(rc, SSH_OK);
+
+    /* After removing it, attaching the connector to another event is valid. */
+    rc = ssh_event_add_connector(second_event, s->connector);
+    assert_int_equal(rc, SSH_OK);
+    rc = ssh_event_remove_connector(second_event, s->connector);
+    assert_int_equal(rc, SSH_OK);
+
+    ssh_event_free(second_event);
+    ssh_event_free(first_event);
+}
+
 int torture_run_tests(void)
 {
     struct CMUnitTest tests[] = {
@@ -304,6 +336,9 @@ int torture_run_tests(void)
                                         setup_connector,
                                         teardown_connector),
         cmocka_unit_test_setup_teardown(torture_connector_shared_channel,
+                                        setup_connector,
+                                        teardown_connector),
+        cmocka_unit_test_setup_teardown(torture_connector_reject_second_event,
                                         setup_connector,
                                         teardown_connector),
     };
